@@ -1,94 +1,246 @@
-# Experiment 7: PL/SQL – Variables, Control Structures and Loops
+# Experiment 9: PL/SQL – Procedures and Functions
 
 ## AIM
-To write and execute simple PL/SQL programs using variables, loops, and conditional statements.
+To understand and implement procedures and functions in PL/SQL for performing various operations such as calculations, decision-making, and looping.
 
+---
 
 ## THEORY
 
-PL/SQL, which stands for Procedural Language extensions to the Structured Query Language (SQL). It is a combination of SQL along with the procedural features of programming languages.
+PL/SQL (Procedural Language/SQL) extends SQL by adding procedural constructs like variables, conditions, loops, procedures, and functions. Procedures and functions are subprograms that help modularize the code and improve reusability.
+
+### **Procedure**
+A PL/SQL **procedure** is a subprogram that performs a specific action. It does not return a value directly but can return values using `OUT` parameters.
 
 **Syntax:**
 ```sql
-DECLARE 
-   <declarations section> 
-BEGIN 
-   <executable command(s)>
-EXCEPTION 
-   <exception handling> 
+CREATE OR REPLACE PROCEDURE procedure_name (parameters)
+IS
+BEGIN
+   -- statements
 END;
 ```
 
-### Basic Components of PL/SQL Block:
-- DECLARE: Section to declare variables and constants.
-- BEGIN: The execution section that contains PL/SQL statements.
-- EXCEPTION: Handles errors or exceptions that occur in the program.
-- END: Marks the end of the PL/SQL block.
+To call the procedure
 
-# PL/SQL Programs – Steps and Expected Output
+```sql
+EXEC procedure_name(arguments);
+```
 
-## 1. Write a PL/SQL program to find the Greatest of Two Numbers
+### **Function**
+A PL/SQL **function** is a subprogram that returns a single value using the RETURN keyword.
+
+```sql
+CREATE OR REPLACE FUNCTION function_name (parameters)
+RETURN datatype
+IS
+BEGIN
+   -- statements
+   RETURN value;
+END;
+```
+
+To call the function:
+
+```sql
+SELECT function_name(arguments) FROM DUAL;
+```
+
+Key Differences:
+
+-A procedure does not return a value, whereas a function must return a value.
+-Functions can be called from SQL queries, procedures cannot (in most cases).
+
+## 1. Write a PL/SQL Procedure to Find the Square of a Number
 
 ### Steps:
-- Declare two numeric variables and initialize them.
-- Use an `IF` statement to compare the values.
-- Display the greater number using `DBMS_OUTPUT.PUT_LINE`.
+- Create a procedure named `find_square`.
+- Declare a parameter to accept a number.
+- Inside the procedure, compute the square of the input number.
+- Use `DBMS_OUTPUT.PUT_LINE` to display the result.
+- Call the procedure with a number as input.
 
 **Expected Output:**  
-Greater number is: 80
+Square of 6 is 36
+
+```
+CREATE OR REPLACE PROCEDURE find_square(p_number IN NUMBER) IS
+    v_square NUMBER;
+BEGIN
+    v_square := p_number * p_number;
+    DBMS_OUTPUT.PUT_LINE('Square of ' || p_number || ' is ' || v_square);
+END;
+/
+SET SERVEROUTPUT ON;
+
+BEGIN
+    find_square(6);
+END;
+/
+```
+![image](https://github.com/user-attachments/assets/968c2857-4aca-403c-b96e-000da14b79ec)
+
 
 ---
 
-## 2. Write a PL/SQL program to Calculate Sum of First N Natural Numbers
+## 2. Write a PL/SQL Function to Return the Factorial of a Number
 
 ### Steps:
-- Declare a variable `n` and assign a value (e.g., 10).
-- Initialize a `sum` variable to 0.
-- Use a `WHILE` loop to iterate from 1 to `n`, adding each number to the sum.
-- Display the result using `DBMS_OUTPUT.PUT_LINE`.
+- Create a function named `get_factorial`.
+- Declare a parameter to accept a number.
+- Use a loop to calculate the factorial.
+- Return the result using the `RETURN` statement.
+- Call the function using a `SELECT` statement or in an anonymous block.
 
 **Expected Output:**  
-Sum of first 10 natural numbers is: 55
+Factorial of 5 is 120
+```
+SET SERVEROUTPUT ON;
+
+
+CREATE OR REPLACE FUNCTION get_factorial(p_number IN NUMBER)
+RETURN NUMBER
+IS
+   v_result NUMBER := 1;
+BEGIN
+   IF p_number < 0 THEN
+      RETURN NULL;  
+   END IF;
+
+   FOR i IN 1..p_number LOOP
+      v_result := v_result * i;
+   END LOOP;
+
+   RETURN v_result;
+END;
+/
+
+DECLARE
+   v_input NUMBER := 5;
+   v_output NUMBER;
+BEGIN
+   v_output := get_factorial(v_input);
+   DBMS_OUTPUT.PUT_LINE('Factorial of ' || v_input || ' is ' || v_output);
+END;
+/
+```
+
+![image](https://github.com/user-attachments/assets/109f79e4-11b2-4b91-b9ab-aad84ea4c8fc)
+
 
 ---
 
-## 3. Write a PL/SQL program to generate Fibonacci series
+## 3. Write a PL/SQL Procedure to Check Whether a Number is Even or Odd
 
 ### Steps:
-- Declare the variable `n` to indicate how many terms to generate.
-- Initialize the first two Fibonacci numbers (0 and 1).
-- Use a loop to generate the next terms using the formula `c = a + b`.
-- Print each term in the series.
+- Create a procedure named `check_even_odd`.
+- Accept an input parameter.
+- Use the `MOD` function to check if the number is divisible by 2.
+- Display whether it is Even or Odd using `DBMS_OUTPUT.PUT_LINE`.
 
 **Expected Output:**  
-n = 7  
-Fibonacci sequence: 0, 1, 1, 2, 3, 5, 8
+12 is Even
+
+```
+SET SERVEROUTPUT ON;
+
+
+CREATE OR REPLACE PROCEDURE check_even_odd(p_number IN NUMBER) IS
+BEGIN
+  
+   IF MOD(p_number, 2) = 0 THEN
+      DBMS_OUTPUT.PUT_LINE(p_number || ' is Even');
+   ELSE
+      DBMS_OUTPUT.PUT_LINE(p_number || ' is Odd');
+   END IF;
+END;
+/
+
+BEGIN
+   check_even_odd(12);  
+END;
+/
+```
+![image](https://github.com/user-attachments/assets/0ee8822b-eb8e-434d-992e-f37842e108fa)
 
 ---
 
-## 4. Write a PL/SQL Program to display the number in Reverse Order
+## 4. Write a PL/SQL Function to Return the Reverse of a Number
 
 ### Steps:
-- Declare a variable `n` and assign a value (e.g., 1535).
-- Use a loop to extract each digit using modulo and reverse the number.
-- Display the reversed number.
+- Create a function named `reverse_number`.
+- Accept an input number as parameter.
+- Use a loop to reverse the digits of the number.
+- Return the reversed number.
+- Call the function and display the output.
 
 **Expected Output:**  
-n = 1535  
-Reversed number is 5351
+Reversed number of 1234 is 4321
+
+```
+CREATE OR REPLACE FUNCTION reverse_number(p_number IN NUMBER)
+RETURN NUMBER IS
+    v_number     NUMBER := p_number;
+    v_reversed   NUMBER := 0;
+    v_digit      NUMBER;
+BEGIN
+    WHILE v_number > 0 LOOP
+        v_digit := MOD(v_number, 10);
+        v_reversed := (v_reversed * 10) + v_digit;
+        v_number := TRUNC(v_number / 10);
+    END LOOP;
+    RETURN v_reversed;
+END;
+/
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_input    NUMBER := 1234;
+    v_result   NUMBER;
+BEGIN
+    v_result := reverse_number(v_input);
+    DBMS_OUTPUT.PUT_LINE('Reversed number of ' || v_input || ' is ' || v_result);
+END;
+/
+```
+
+![image](https://github.com/user-attachments/assets/6e93d4ee-762b-43ea-bd5d-c93e8458e5a0)
 
 ---
 
-## 5. Write a PL/SQL program to find the largest of three numbers
+## 5. Write a PL/SQL Procedure to Display the Multiplication Table of a Number
 
 ### Steps:
-- Declare three numeric variables `a`, `b`, and `c`.
-- Use nested `IF-ELSIF-ELSE` conditions to find the largest among the three.
-- Display the largest number.
+- Create a procedure named `print_table`.
+- Accept an input number.
+- Use a loop from 1 to 10 to multiply the input number.
+- Display the multiplication results using `DBMS_OUTPUT.PUT_LINE`.
 
 **Expected Output:**  
-a = 10, b = 9, c = 15  
-Largest of three number is 15
+Multiplication table of 5:  
+5 x 1 = 5  
+5 x 2 = 10  
+5 x 3 = 15  
+...  
+5 x 10 = 50
+
+```
+CREATE OR REPLACE PROCEDURE print_table(p_number IN NUMBER) IS
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Multiplication table of ' || p_number || ':');
+    FOR i IN 1..10 LOOP
+        DBMS_OUTPUT.PUT_LINE(p_number || ' x ' || i || ' = ' || (p_number * i));
+    END LOOP;
+END;
+/
+SET SERVEROUTPUT ON;
+
+BEGIN
+    print_table(5);
+END;
+/
+```
+![image](https://github.com/user-attachments/assets/b6279b7d-5144-420e-a774-3fb17fb5bf3d)
 
 ## RESULT
-Thus, the PL/SQL programs using variables, conditionals, and loops were executed successfully.
+Thus, the PL/SQL programs using procedures and functions were written, compiled, and executed successfully.
